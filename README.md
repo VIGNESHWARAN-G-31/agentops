@@ -23,6 +23,8 @@ Open `http://localhost:3001` and run the built-in **ResolveOps** scenario. No ac
 
 This is deliberately a deterministic recorded run: the demo remains reliable while showing the same repository contracts that a future GitHub-connected workflow will analyze.
 
+For a concise presentation script, see [the judge guide](docs/judging-guide.md).
+
 ## Repository layout
 
 ```text
