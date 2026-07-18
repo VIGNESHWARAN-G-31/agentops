@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+coverage/
+*.log
+.DS_Store
+
+# Never commit credentials. Keep the documented example file instead.
+.env
+.env.local
+.env.*.local
+!.env.example

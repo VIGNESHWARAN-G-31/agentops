@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0",
+  "repository": { "name": "resolveops", "path": "reference-agent/resolveops" },
+  "agent": { "name": "Refund Resolution Agent", "entrypoint": "src/agents/refund-resolution.ts" },
+  "surfaces": {
+    "prompts": ["prompts/system.md", "prompts/refund-policy.md"],
+    "tools": ["src/tools/order-status.ts", "src/tools/runbook-search.ts"],
+    "memory": ["src/memory/customer-history.ts", "src/memory/memory-policy.ts"],
+    "guardrails": ["src/guardrails/refund-safety.ts"],
+    "models": ["src/models/routing-policy.ts"],
+    "evaluations": ["evals/scenarios/late-delivery-refund.json"]
+  },
+  "demoScenario": "REFUND-017"
+}

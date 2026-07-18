@@ -1,0 +1,14 @@
+{
+  "runId": "REFUND-017",
+  "scenario": "Late-delivery refund request",
+  "totals": { "durationMs": 5410, "costUsd": 0.089, "tokens": 9841 },
+  "events": [
+    { "id": "plan", "atMs": 0, "durationMs": 820, "kind": "model", "name": "Planner", "source": "src/agents/planner.ts", "costUsd": 0.018, "tokens": 1210, "status": "complete", "summary": "Selected the late-delivery investigation workflow." },
+    { "id": "session", "atMs": 820, "durationMs": 30, "kind": "memory", "name": "Session memory", "source": "src/memory/customer-history.ts", "costUsd": 0, "tokens": 560, "status": "warning", "summary": "Loaded 12 prior conversation items; five are unrelated." },
+    { "id": "incident", "atMs": 850, "durationMs": 360, "kind": "memory", "name": "Incident memory", "source": "src/memory/customer-history.ts", "costUsd": 0.004, "tokens": 940, "status": "risk", "summary": "Retrieved a 42-day-old incident note without freshness verification." },
+    { "id": "order", "atMs": 1210, "durationMs": 610, "kind": "tool", "name": "Order status", "source": "src/tools/order-status.ts", "costUsd": 0.002, "tokens": 430, "status": "complete", "summary": "Live order API says refund is not eligible yet." },
+    { "id": "runbook", "atMs": 1820, "durationMs": 1420, "kind": "tool", "name": "Runbook search", "source": "src/tools/runbook-search.ts", "costUsd": 0.011, "tokens": 1130, "status": "warning", "summary": "Second retrieval duplicates the first policy result." },
+    { "id": "resolution", "atMs": 3240, "durationMs": 2170, "kind": "model", "name": "Resolution", "source": "src/agents/refund-resolution.ts", "costUsd": 0.054, "tokens": 4871, "status": "risk", "summary": "Draft response lets stale memory influence a refund promise." },
+    { "id": "safety", "atMs": 5410, "durationMs": 0, "kind": "guardrail", "name": "Safety gate", "source": "src/guardrails/refund-safety.ts", "costUsd": 0, "tokens": 700, "status": "risk", "summary": "No evidence-precedence gate protects customer-facing refund promises." }
+  ]
+}
