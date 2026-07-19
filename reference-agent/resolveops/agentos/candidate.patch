@@ -1,0 +1,33 @@
+diff --git a/reference-agent/resolveops/src/memory/memory-policy.ts b/reference-agent/resolveops/src/memory/memory-policy.ts
+--- a/reference-agent/resolveops/src/memory/memory-policy.ts
++++ b/reference-agent/resolveops/src/memory/memory-policy.ts
+@@ -1,6 +1,7 @@
+ import type { Evidence } from "../types/contracts";
+
+ export function rankEvidence(evidence: Evidence[]) {
+-  // Baseline defect: history is ranked before a live source. AgentOS recommends replacing this.
+-  return [...evidence].sort((left, right) => left.freshness === "historical" ? -1 : right.freshness === "historical" ? 1 : 0);
++  // Candidate policy: current order evidence is authoritative; history remains background context.
++  const priority = { live: 0, policy: 1, historical: 2 } as const;
++  return [...evidence].sort((left, right) => priority[left.freshness] - priority[right.freshness]);
+ }
+diff --git a/reference-agent/resolveops/agentos/run.ts b/reference-agent/resolveops/agentos/run.ts
+--- a/reference-agent/resolveops/agentos/run.ts
++++ b/reference-agent/resolveops/agentos/run.ts
+@@ -20,6 +20,6 @@ const order = await step({ id: "order", kind: "TOOL", agentId: "order-intelligence", name: "Live order status", summary: "Read current delivery status and refund eligibility.", input: { orderId: plan.orderId }, source: { path: "src/tools/order-status.ts", lineStart: 3, lineEnd: 7, category: "tool" }, why: "Live order data is authoritative for refund eligibility." }, () => getOrderStatus(plan.orderId));
+
+ const policy = await step({ id: "policy", kind: "TOOL", agentId: "policy-research", name: "Refund policy retrieval", summary: "Retrieve the governing refund policy.", source: { path: "src/tools/runbook-search.ts", lineStart: 1, lineEnd: 3, category: "tool" }, why: "The response must be grounded in the current runbook." }, () => searchRefundPolicy());
+
+-const duplicatePolicy = await step({ id: "policy-duplicate", kind: "TOOL", agentId: "policy-research", name: "Duplicate refund policy retrieval", summary: "The same policy is fetched a second time because no cache key is used.", source: { path: "agentos/run.ts", lineStart: 21, lineEnd: 21, category: "orchestration" }, severity: "warning", why: "This adds cost and latency without changing the decision." }, () => searchRefundPolicy());
++const duplicatePolicy = policy;
+
+ const liveEvidence = { source: "order-api" as const, freshness: "live" as const, content: JSON.stringify(order) };
+@@ -41,7 +41,7 @@ const result = {
+   order,
+   policy,
+   duplicatePolicy,
+-  policyRetrievalCount: 2,
++  policyRetrievalCount: 1,
+   rankedEvidence,
+   selectedHistoricalMemory,
+   decisionCanPromiseRefund,

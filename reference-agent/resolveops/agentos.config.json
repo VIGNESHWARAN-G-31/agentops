@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "repository": {
+    "name": "ResolveOps",
+    "purpose": "Customer delivery and refund agent team"
+  },
+  "runtime": "node24",
+  "install": {
+    "cmd": "npm",
+    "args": ["install", "--ignore-scripts", "--no-audit", "--no-fund"],
+    "timeoutMs": 120000
+  },
+  "run": {
+    "cmd": "npm",
+    "args": ["run", "agentos:run"],
+    "timeoutMs": 60000
+  },
+  "evaluate": {
+    "cmd": "npm",
+    "args": ["run", "agentos:eval"],
+    "timeoutMs": 120000
+  },
+  "sourceRoots": ["src", "prompts", "evals", "orchestration"],
+  "scenarios": [
+    {
+      "id": "late-refund",
+      "label": "Late delivery refund",
+      "prompt": "My delivery is late. Can I get a refund?"
+    }
+  ],
+  "budgets": {
+    "maxDurationMs": 60000,
+    "maxModelCalls": 3,
+    "maxOutputTokens": 4000,
+    "maxOutputBytes": 500000
+  }
+}

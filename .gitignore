@@ -10,3 +10,7 @@ coverage/
 .env.local
 .env.*.local
 !.env.example
+.vercel
+.superdesign/tmp/
+reference-agent/resolveops/agentos/result*.json
+tsconfig.tsbuildinfo

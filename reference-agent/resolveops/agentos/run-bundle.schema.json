@@ -1,0 +1,15 @@
+{
+  "title": "AgentOS Run Bundle",
+  "description": "Review artifact emitted for an agent-team run.",
+  "required": ["repoId", "request", "intent", "plan", "events", "guardrailReport", "impactReport", "evaluation"],
+  "properties": {
+    "repoId": { "type": "string" },
+    "request": { "type": "object" },
+    "intent": { "type": "object" },
+    "plan": { "type": "array" },
+    "events": { "type": "array" },
+    "guardrailReport": { "type": "object" },
+    "impactReport": { "type": "object" },
+    "evaluation": { "type": "object" }
+  }
+}

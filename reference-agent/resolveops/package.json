@@ -1,0 +1,14 @@
+{
+  "name": "resolveops-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "agentos:run": "node --import tsx agentos/run.ts",
+    "agentos:eval": "node --import tsx evals/run.ts"
+  },
+  "dependencies": {
+    "@agentos/runtime": "file:../../packages/agentos-runtime",
+    "tsx": "^4.20.6"
+  }
+}

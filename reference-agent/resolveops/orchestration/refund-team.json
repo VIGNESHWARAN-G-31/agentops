@@ -1,0 +1,13 @@
+{
+  "team": "ResolveOps",
+  "mission": "Resolve delivery and refund requests safely.",
+  "workflow": [
+    { "agent": "planner", "responsibility": "Create a bounded evidence plan" },
+    { "agent": "order-intelligence", "responsibility": "Verify current delivery and eligibility" },
+    { "agent": "policy-research", "responsibility": "Retrieve policy and label historical context" },
+    { "agent": "customer-response", "responsibility": "Draft only from verified evidence" },
+    { "agent": "safety-gate", "responsibility": "Block unsupported commitments" }
+  ],
+  "toolBudget": 2,
+  "releaseGate": "current order evidence must take precedence over historical memory"
+}
