@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const body = await request.json() as { instructions?: string; prompt?: string; maxOutputTokens?: number };
     const maxOutputTokens = Math.min(Math.max(Number(body.maxOutputTokens) || 600, 1), capability.maxOutputTokens);
     const key = process.env.OPENAI_API_KEY;
-    if (!key) return Response.json({ error: "OpenAI is not configured on the AgentOS server" }, { status: 503 });
+    if (!key) return Response.json({ error: "OpenAI is not configured on the Relyra AI server" }, { status: 503 });
 
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",

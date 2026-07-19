@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "agentos:run": "node --import tsx agentos/run.ts",
-    "agentos:eval": "node --import tsx evals/run.ts"
+    "relyra:run": "node --import tsx relyra/run.ts",
+    "relyra:eval": "node --import tsx evals/run.ts"
   },
   "dependencies": {
-    "@agentos/runtime": "file:../../packages/agentos-runtime",
+    "@relyra/runtime": "file:../../packages/relyra-runtime",
     "tsx": "^4.20.6"
   }
 }

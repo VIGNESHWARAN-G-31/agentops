@@ -14,8 +14,8 @@ export async function POST(request: Request) {
     const body = await request.json() as { bundle?: RunBundleV3 };
     if (!body.bundle) throw new Error("A completed baseline Run Bundle is required");
     if (body.bundle.repository.name.toLowerCase() === "resolveops") {
-      const diff = await readFile(path.join(process.cwd(), "reference-agent", "resolveops", "agentos", "candidate.patch"), "utf8");
-      return Response.json({ source: "verified-resolveops-remediation", diff, finding: body.bundle.finding, files: ["src/memory/memory-policy.ts", "agentos/run.ts"] });
+      const diff = await readFile(path.join(process.cwd(), "reference-agent", "resolveops", "relyra", "candidate.patch"), "utf8");
+      return Response.json({ source: "verified-resolveops-remediation", diff, finding: body.bundle.finding, files: ["src/memory/memory-policy.ts", "relyra/run.ts"] });
     }
     const key = process.env.OPENAI_API_KEY;
     if (!key) throw new Error("OpenAI is required to generate a candidate for this repository");

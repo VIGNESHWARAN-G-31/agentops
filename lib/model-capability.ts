@@ -10,7 +10,7 @@ type Capability = {
 const callCounts = new Map<string, number>();
 
 function secret() {
-  const value = process.env.AGENTOS_SIGNING_SECRET || process.env.OPENAI_API_KEY;
+  const value = process.env.RELYRA_SIGNING_SECRET || process.env.OPENAI_API_KEY;
   if (!value) throw new Error("Server model credentials are not configured");
   return value;
 }

@@ -6,8 +6,8 @@ import os from "node:os";
 import { Sandbox, type Command, type CommandFinished } from "@vercel/sandbox";
 import { issueRunCapability } from "./model-capability";
 import {
-  AGENTOS_EVENT_PREFIX,
-  type AgentOSConfig,
+  RELYRA_EVENT_PREFIX,
+  type RelyraConfig,
   type CommandSpec,
   type EvaluationReport,
   type RepositoryInspection,
@@ -22,21 +22,21 @@ export type RepositoryTarget = { url: string; ref?: string; subdirectory?: strin
 export type RunRequest = RepositoryTarget & { message: string; scenarioId?: string; patch?: string; baseline?: RunBundleV3; publicBaseUrl?: string };
 export type Emit = (envelope: StreamEnvelope) => void;
 
-const EVAL_PREFIX = "@@AGENTOS_EVAL@@";
+const EVAL_PREFIX = "@@RELYRA_EVAL@@";
 const MAX_LOG_BYTES = 500_000;
 const DEFAULT_REPO = "https://github.com/VIGNESHWARAN-G-31/agentops";
 const DEFAULT_SUBDIRECTORY = "reference-agent/resolveops";
 
 function provider(): "vercel-sandbox" | "local-process" {
-  if (process.env.AGENTOS_EXECUTION_PROVIDER === "sandbox") return "vercel-sandbox";
-  if (process.env.AGENTOS_EXECUTION_PROVIDER === "local") return "local-process";
+  if (process.env.RELYRA_EXECUTION_PROVIDER === "sandbox") return "vercel-sandbox";
+  if (process.env.RELYRA_EXECUTION_PROVIDER === "local") return "local-process";
   return process.env.VERCEL ? "vercel-sandbox" : "local-process";
 }
 
 function normalizedTarget(target: RepositoryTarget): Required<RepositoryTarget> {
   const url = String(target.url || DEFAULT_REPO).replace(/\.git$/, "");
   const parsed = new URL(url);
-  if (parsed.protocol !== "https:" || parsed.hostname !== "github.com" || parsed.username || parsed.password) throw new Error("AgentOS currently accepts public HTTPS GitHub repositories only");
+  if (parsed.protocol !== "https:" || parsed.hostname !== "github.com" || parsed.username || parsed.password) throw new Error("Relyra AI currently accepts public HTTPS GitHub repositories only");
   const segments = parsed.pathname.split("/").filter(Boolean);
   if (segments.length !== 2) throw new Error("Use a GitHub repository URL such as https://github.com/owner/repository");
   const subdirectory = String(target.subdirectory || DEFAULT_SUBDIRECTORY).replace(/^\/+|\/+$/g, "");
@@ -46,13 +46,13 @@ function normalizedTarget(target: RepositoryTarget): Required<RepositoryTarget> 
   return { url, ref, subdirectory };
 }
 
-function parseConfig(raw: string): AgentOSConfig {
-  const config = JSON.parse(raw) as AgentOSConfig;
-  if (config.schemaVersion !== "1.0" || !config.repository?.name || !["node24", "node22"].includes(config.runtime)) throw new Error("agentos.config.json is missing required repository or runtime fields");
+function parseConfig(raw: string): RelyraConfig {
+  const config = JSON.parse(raw) as RelyraConfig;
+  if (config.schemaVersion !== "1.0" || !config.repository?.name || !["node24", "node22"].includes(config.runtime)) throw new Error("relyra.config.json is missing required repository or runtime fields");
   for (const [stage, command] of Object.entries({ install: config.install, run: config.run, evaluate: config.evaluate })) {
     if (!command?.cmd || /[;&|`$<>\n\r]/.test(command.cmd) || command.args?.some((value) => /[\n\r]/.test(value))) throw new Error(`The ${stage} command must use safe cmd and args fields`);
   }
-  if (!Array.isArray(config.sourceRoots) || !Array.isArray(config.scenarios)) throw new Error("agentos.config.json must declare sourceRoots and scenarios");
+  if (!Array.isArray(config.sourceRoots) || !Array.isArray(config.scenarios)) throw new Error("relyra.config.json must declare sourceRoots and scenarios");
   return config;
 }
 
@@ -68,7 +68,7 @@ function categoryFor(file: string): SourceEvidence["category"] | null {
   if (file.includes("/models/") || file.startsWith("src/models/")) return "model";
   if (file.includes("eval")) return "eval";
   if (file.includes("prompt")) return "prompt";
-  if (file.includes("orchestration") || file.startsWith("agentos/")) return "orchestration";
+  if (file.includes("orchestration") || file.startsWith("relyra/")) return "orchestration";
   return null;
 }
 
@@ -102,13 +102,13 @@ async function walkLocal(root: string, current = root): Promise<string[]> {
 export async function inspectRepository(input: RepositoryTarget): Promise<RepositoryInspection> {
   const target = normalizedTarget(input);
   if (provider() === "local-process") {
-    if (target.url !== DEFAULT_REPO) throw new Error("Local execution supports the AgentOS demo repository only. Deploy to Vercel Sandbox to inspect arbitrary public repositories.");
+    if (target.url !== DEFAULT_REPO) throw new Error("Local execution supports the Relyra AI demo repository only. Deploy to Vercel Sandbox to inspect arbitrary public repositories.");
     const repoRoot = path.join(process.cwd(), target.subdirectory);
-    const configRaw = await readFile(path.join(repoRoot, "agentos.config.json"), "utf8");
+    const configRaw = await readFile(path.join(repoRoot, "relyra.config.json"), "utf8");
     const config = parseConfig(configRaw);
     const discovered = await walkLocal(repoRoot);
     const commitSha = await localGit("rev-parse", "HEAD");
-    const localChanges = await localGit("status", "--porcelain", "--", target.subdirectory, "packages/agentos-runtime");
+    const localChanges = await localGit("status", "--porcelain", "--", target.subdirectory, "packages/relyra-runtime");
     return {
       repository: { url: target.url, ref: target.ref, commitSha, subdirectory: target.subdirectory, configurationHash: configurationHash(configRaw), name: config.repository.name, purpose: config.repository.purpose, dirty: Boolean(localChanges) },
       config,
@@ -120,10 +120,10 @@ export async function inspectRepository(input: RepositoryTarget): Promise<Reposi
 
   let sandbox: Sandbox | undefined;
   try {
-    sandbox = await Sandbox.create({ source: { type: "git", url: target.url, depth: 1, revision: target.ref }, runtime: "node24", resources: { vcpus: 1 }, timeout: 300_000, persistent: false, networkPolicy: { allow: ["github.com", "*.githubusercontent.com"] }, tags: { product: "agentos", stage: "inspect" } });
+    sandbox = await Sandbox.create({ source: { type: "git", url: target.url, depth: 1, revision: target.ref }, runtime: "node24", resources: { vcpus: 1 }, timeout: 300_000, persistent: false, networkPolicy: { allow: ["github.com", "*.githubusercontent.com"] }, tags: { product: "relyra", stage: "inspect" } });
     const cwd = `/vercel/sandbox/${target.subdirectory}`;
-    const configBuffer = await sandbox.readFileToBuffer({ path: "agentos.config.json", cwd });
-    if (!configBuffer) throw new Error(`No agentos.config.json was found in ${target.subdirectory}`);
+    const configBuffer = await sandbox.readFileToBuffer({ path: "relyra.config.json", cwd });
+    if (!configBuffer) throw new Error(`No relyra.config.json was found in ${target.subdirectory}`);
     const configRaw = configBuffer.toString("utf8");
     const config = parseConfig(configRaw);
     const commit = await sandbox.runCommand("git", ["rev-parse", "HEAD"]);
@@ -144,8 +144,8 @@ function createOutputParser(emit: Emit, commitSha: string): { accept: (stream: "
   let bytes = 0;
   const consumeLine = (stream: "stdout" | "stderr", line: string) => {
     if (!line) return;
-    if (line.startsWith(AGENTOS_EVENT_PREFIX)) {
-      const event = JSON.parse(line.slice(AGENTOS_EVENT_PREFIX.length)) as RuntimeEvent;
+    if (line.startsWith(RELYRA_EVENT_PREFIX)) {
+      const event = JSON.parse(line.slice(RELYRA_EVENT_PREFIX.length)) as RuntimeEvent;
       event.source.commitSha = commitSha;
       output.events.set(event.id, event);
       emit({ type: event.status === "running" ? "event.started" : "event.completed", data: event });
@@ -248,11 +248,11 @@ async function runLocalCommand(spec: CommandSpec, cwd: string, env: Record<strin
 
 async function prepareLocalWorkspace(target: Required<RepositoryTarget>, patch?: string) {
   if (!patch) return { root: process.cwd(), repoCwd: path.join(process.cwd(), target.subdirectory) };
-  const root = await mkdtemp(path.join(os.tmpdir(), "agentos-candidate-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "relyra-candidate-"));
   await mkdir(path.join(root, "reference-agent"), { recursive: true });
   await mkdir(path.join(root, "packages"), { recursive: true });
   await cp(path.join(process.cwd(), "reference-agent", "resolveops"), path.join(root, "reference-agent", "resolveops"), { recursive: true });
-  await cp(path.join(process.cwd(), "packages", "agentos-runtime"), path.join(root, "packages", "agentos-runtime"), { recursive: true });
+  await cp(path.join(process.cwd(), "packages", "relyra-runtime"), path.join(root, "packages", "relyra-runtime"), { recursive: true });
   await symlink(path.join(process.cwd(), "node_modules"), path.join(root, "node_modules"));
   const patchPath = path.join(root, "candidate.patch");
   await writeFile(patchPath, patch);
@@ -276,12 +276,12 @@ async function executeLocal(request: RunRequest, inspection: RepositoryInspectio
   const runId = `RUN-${randomUUID().slice(0, 8).toUpperCase()}`;
   const startedAt = new Date().toISOString();
   const workspace = await prepareLocalWorkspace(target, request.patch);
-  const resultPath = path.join(os.tmpdir(), `agentos-result-${runId}.json`);
+  const resultPath = path.join(os.tmpdir(), `relyra-result-${runId}.json`);
   const parser = createOutputParser(emit, inspection.repository.commitSha);
   const commands: RunBundleV3["execution"]["commands"] = [{ stage: "install", commandId: "local-workspace-dependencies", exitCode: 0, durationMs: 0 }];
   const brokerUrl = request.publicBaseUrl ? `${request.publicBaseUrl.replace(/\/$/, "")}/api/model-broker` : "";
   const capability = brokerUrl && process.env.OPENAI_API_KEY ? issueRunCapability(runId, inspection.config.budgets?.maxModelCalls || 3, inspection.config.budgets?.maxOutputTokens || 4000) : "";
-  const env = { AGENTOS_RUN_ID: runId, AGENTOS_INPUT_JSON: JSON.stringify({ message: request.message, scenarioId: request.scenarioId || "late-refund", orderId: "ORD-2048" }), AGENTOS_RESULT_PATH: resultPath, AGENTOS_MODEL_BROKER_URL: brokerUrl, AGENTOS_RUN_CAPABILITY: capability };
+  const env = { RELYRA_RUN_ID: runId, RELYRA_INPUT_JSON: JSON.stringify({ message: request.message, scenarioId: request.scenarioId || "late-refund", orderId: "ORD-2048" }), RELYRA_RESULT_PATH: resultPath, RELYRA_MODEL_BROKER_URL: brokerUrl, RELYRA_RUN_CAPABILITY: capability };
   commands.push(await runLocalCommand(inspection.config.run, workspace.repoCwd, env, parser, "run", emit));
   if (commands.at(-1)?.exitCode !== 0) throw new Error(`Agent execution command failed with exit code ${commands.at(-1)?.exitCode}`);
   const evaluation = await runLocalCommand(inspection.config.evaluate, workspace.repoCwd, env, parser, "evaluate", emit);
@@ -290,7 +290,7 @@ async function executeLocal(request: RunRequest, inspection: RepositoryInspectio
   await Promise.all(events.map((event) => sourceExcerptLocal(workspace.repoCwd, event)));
   const completedAt = new Date().toISOString();
   const report = parser.output.evaluation;
-  if (!report) throw new Error("Repository evaluation command did not emit an AgentOS evaluation report");
+  if (!report) throw new Error("Repository evaluation command did not emit a Relyra AI evaluation report");
   const execution: RunBundleV3["execution"] = { provider: "local-process", runtime: process.version, startedAt, completedAt, commands };
   return buildBundle({ id: runId, request, repository: inspection.repository, execution, events, evaluation: report, patch: request.patch });
 }
@@ -318,26 +318,26 @@ async function executeSandbox(request: RunRequest, inspection: RepositoryInspect
   const commands: RunBundleV3["execution"]["commands"] = [];
   try {
     emit({ type: "sandbox.creating", data: { provider: "vercel-sandbox", repository: inspection.repository } });
-    sandbox = await Sandbox.create({ source: { type: "git", url: target.url, depth: 1, revision: inspection.repository.commitSha }, runtime: inspection.config.runtime, resources: { vcpus: 1 }, timeout: 300_000, persistent: false, networkPolicy: { allow: ["github.com", "*.githubusercontent.com", "registry.npmjs.org", "*.npmjs.org"] }, tags: { product: "agentos", run: runId.toLowerCase() } });
+    sandbox = await Sandbox.create({ source: { type: "git", url: target.url, depth: 1, revision: inspection.repository.commitSha }, runtime: inspection.config.runtime, resources: { vcpus: 1 }, timeout: 300_000, persistent: false, networkPolicy: { allow: ["github.com", "*.githubusercontent.com", "registry.npmjs.org", "*.npmjs.org"] }, tags: { product: "relyra", run: runId.toLowerCase() } });
     const cwd = `/vercel/sandbox/${target.subdirectory}`;
     const parser = createOutputParser(emit, inspection.repository.commitSha);
     const install = await runSandboxCommand(sandbox, inspection.config.install, cwd, {}, parser, "install", emit);
     commands.push(install);
     if (install.exitCode !== 0) throw new Error(`Dependency installation failed with exit code ${install.exitCode}`);
     if (request.patch) {
-      await sandbox.writeFiles([{ path: "/vercel/sandbox/agentos-candidate.patch", content: Buffer.from(request.patch) }]);
-      const patchCommand: CommandSpec = { cmd: "git", args: ["apply", "--check", "/vercel/sandbox/agentos-candidate.patch"], timeoutMs: 30_000 };
+      await sandbox.writeFiles([{ path: "/vercel/sandbox/relyra-candidate.patch", content: Buffer.from(request.patch) }]);
+      const patchCommand: CommandSpec = { cmd: "git", args: ["apply", "--check", "/vercel/sandbox/relyra-candidate.patch"], timeoutMs: 30_000 };
       const patchCheck = await runSandboxCommand(sandbox, patchCommand, "/vercel/sandbox", {}, parser, "patch", emit);
       commands.push(patchCheck);
       if (patchCheck.exitCode !== 0) throw new Error(`Candidate patch validation failed with exit code ${patchCheck.exitCode}`);
-      const apply = await sandbox.runCommand({ cmd: "git", args: ["apply", "/vercel/sandbox/agentos-candidate.patch"], cwd: "/vercel/sandbox" });
+      const apply = await sandbox.runCommand({ cmd: "git", args: ["apply", "/vercel/sandbox/relyra-candidate.patch"], cwd: "/vercel/sandbox" });
       if (apply.exitCode !== 0) throw new Error(await apply.stderr());
     }
-    const brokerHost = request.publicBaseUrl || process.env.AGENTOS_PUBLIC_URL || "";
+    const brokerHost = request.publicBaseUrl || process.env.RELYRA_PUBLIC_URL || "";
     const brokerUrl = brokerHost ? `${brokerHost.replace(/\/$/, "")}/api/model-broker` : "";
     const capability = process.env.OPENAI_API_KEY ? issueRunCapability(runId, inspection.config.budgets?.maxModelCalls || 3, inspection.config.budgets?.maxOutputTokens || 4000) : "";
     await sandbox.update({ networkPolicy: brokerHost ? { allow: [new URL(brokerHost).hostname] } : "deny-all" });
-    const env = { AGENTOS_RUN_ID: runId, AGENTOS_INPUT_JSON: JSON.stringify({ message: request.message, scenarioId: request.scenarioId || "late-refund", orderId: "ORD-2048" }), AGENTOS_MODEL_BROKER_URL: brokerUrl, AGENTOS_RUN_CAPABILITY: capability };
+    const env = { RELYRA_RUN_ID: runId, RELYRA_INPUT_JSON: JSON.stringify({ message: request.message, scenarioId: request.scenarioId || "late-refund", orderId: "ORD-2048" }), RELYRA_MODEL_BROKER_URL: brokerUrl, RELYRA_RUN_CAPABILITY: capability };
     const run = await runSandboxCommand(sandbox, inspection.config.run, cwd, env, parser, "run", emit);
     commands.push(run);
     if (run.exitCode !== 0) throw new Error(`Agent execution command failed with exit code ${run.exitCode}`);
@@ -345,7 +345,7 @@ async function executeSandbox(request: RunRequest, inspection: RepositoryInspect
     const events = [...parser.output.events.values()].sort((a, b) => a.sequence - b.sequence);
     await Promise.all(events.map((event) => sourceExcerptSandbox(sandbox!, cwd, event)));
     const report = parser.output.evaluation;
-    if (!report) throw new Error("Repository evaluation command did not emit an AgentOS evaluation report");
+    if (!report) throw new Error("Repository evaluation command did not emit a Relyra AI evaluation report");
     const sessionId = sandbox.currentSession().sessionId;
     const stopResult = await sandbox.stop();
     const completedAt = new Date().toISOString();

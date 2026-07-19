@@ -1,7 +1,7 @@
 {
-  "name": "agentops",
+  "name": "relyra-ai",
   "version": "0.1.0",
-  "description": "AgentOS — engineering intelligence and replay for AI agents",
+  "description": "Relyra AI — release verification for AI agents",
   "private": true,
   "scripts": {
     "dev": "next dev",

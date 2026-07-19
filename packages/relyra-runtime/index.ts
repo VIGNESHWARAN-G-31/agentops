@@ -1,4 +1,4 @@
-const PREFIX = "@@AGENTOS_EVENT@@";
+const PREFIX = "@@RELYRA_EVENT@@";
 
 export type RuntimeSource = {
   path: string;
@@ -28,27 +28,27 @@ function emit(event: Record<string, unknown>) {
 export async function step<T>(definition: StepDefinition, operation: () => T | Promise<T>): Promise<T> {
   const startedAt = new Date();
   const currentSequence = ++sequence;
-  emit({ ...definition, sequence: currentSequence, status: "running", severity: definition.severity || "safe", startedAt: startedAt.toISOString(), origin: "agentos-sdk" });
+  emit({ ...definition, sequence: currentSequence, status: "running", severity: definition.severity || "safe", startedAt: startedAt.toISOString(), origin: "relyra-sdk" });
   try {
     const output = await operation();
     const completedAt = new Date();
-    emit({ ...definition, sequence: currentSequence, status: "completed", severity: definition.severity || "safe", startedAt: startedAt.toISOString(), completedAt: completedAt.toISOString(), durationMs: completedAt.getTime() - startedAt.getTime(), output, origin: "agentos-sdk" });
+    emit({ ...definition, sequence: currentSequence, status: "completed", severity: definition.severity || "safe", startedAt: startedAt.toISOString(), completedAt: completedAt.toISOString(), durationMs: completedAt.getTime() - startedAt.getTime(), output, origin: "relyra-sdk" });
     return output;
   } catch (error) {
     const completedAt = new Date();
-    emit({ ...definition, sequence: currentSequence, status: "failed", severity: "risk", startedAt: startedAt.toISOString(), completedAt: completedAt.toISOString(), durationMs: completedAt.getTime() - startedAt.getTime(), output: { error: error instanceof Error ? error.message : String(error) }, origin: "agentos-sdk" });
+    emit({ ...definition, sequence: currentSequence, status: "failed", severity: "risk", startedAt: startedAt.toISOString(), completedAt: completedAt.toISOString(), durationMs: completedAt.getTime() - startedAt.getTime(), output: { error: error instanceof Error ? error.message : String(error) }, origin: "relyra-sdk" });
     throw error;
   }
 }
 
 export function decision(definition: StepDefinition, output: unknown, blocked = false) {
   const now = new Date().toISOString();
-  emit({ ...definition, sequence: ++sequence, status: blocked ? "blocked" : "completed", severity: blocked ? "risk" : definition.severity || "safe", startedAt: now, completedAt: now, durationMs: 0, output, origin: "agentos-sdk" });
+  emit({ ...definition, sequence: ++sequence, status: blocked ? "blocked" : "completed", severity: blocked ? "risk" : definition.severity || "safe", startedAt: now, completedAt: now, durationMs: 0, output, origin: "relyra-sdk" });
 }
 
 export async function model(definition: StepDefinition, input: { instructions: string; prompt: string; maxOutputTokens?: number }) {
-  const brokerUrl = process.env.AGENTOS_MODEL_BROKER_URL;
-  const capability = process.env.AGENTOS_RUN_CAPABILITY;
+  const brokerUrl = process.env.RELYRA_MODEL_BROKER_URL;
+  const capability = process.env.RELYRA_RUN_CAPABILITY;
   if (!brokerUrl || !capability) {
     decision({ ...definition, severity: "warning" }, { skipped: true, reason: "Model broker is not configured" });
     return { text: "", usage: undefined, cost: undefined, skipped: true };

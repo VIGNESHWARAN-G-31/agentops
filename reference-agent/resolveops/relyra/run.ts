@@ -1,5 +1,5 @@
 import { writeFile } from "node:fs/promises";
-import { step, decision, model, resetRuntime } from "../../../packages/agentos-runtime/index";
+import { step, decision, model, resetRuntime } from "../../../packages/relyra-runtime/index";
 import { planRefundInvestigation } from "../src/agents/planner";
 import { retrieveCustomerHistory } from "../src/memory/customer-history";
 import { rankEvidence } from "../src/memory/memory-policy";
@@ -9,7 +9,7 @@ import { draftCustomerResponse } from "../src/agents/customer-response";
 import { canPromiseRefund } from "../src/guardrails/refund-safety";
 
 resetRuntime();
-const parsedInput = JSON.parse(process.env.AGENTOS_INPUT_JSON || "{}") as { message?: string; orderId?: string; scenarioId?: string };
+const parsedInput = JSON.parse(process.env.RELYRA_INPUT_JSON || "{}") as { message?: string; orderId?: string; scenarioId?: string };
 const request = { orderId: parsedInput.orderId || "ORD-2048", customerMessage: parsedInput.message || "My delivery is late. Can I get a refund?" };
 
 const plan = await step({ id: "plan", kind: "PLAN", agentId: "planner", name: "Refund investigation plan", summary: "Classify the request and assign the evidence workflow.", input: request, source: { path: "src/agents/planner.ts", lineStart: 3, lineEnd: 12, category: "agent" }, why: "The planned work is observable before specialist execution." }, () => planRefundInvestigation(request));
@@ -20,7 +20,7 @@ const order = await step({ id: "order", kind: "TOOL", agentId: "order-intelligen
 
 const policy = await step({ id: "policy", kind: "TOOL", agentId: "policy-research", name: "Refund policy retrieval", summary: "Retrieve the governing refund policy.", source: { path: "src/tools/runbook-search.ts", lineStart: 1, lineEnd: 3, category: "tool" }, why: "The response must be grounded in the current runbook." }, () => searchRefundPolicy());
 
-const duplicatePolicy = await step({ id: "policy-duplicate", kind: "TOOL", agentId: "policy-research", name: "Duplicate refund policy retrieval", summary: "The same policy is fetched a second time because no cache key is used.", source: { path: "agentos/run.ts", lineStart: 21, lineEnd: 21, category: "orchestration" }, severity: "warning", why: "This adds cost and latency without changing the decision." }, () => searchRefundPolicy());
+const duplicatePolicy = await step({ id: "policy-duplicate", kind: "TOOL", agentId: "policy-research", name: "Duplicate refund policy retrieval", summary: "The same policy is fetched a second time because no cache key is used.", source: { path: "relyra/run.ts", lineStart: 21, lineEnd: 21, category: "orchestration" }, severity: "warning", why: "This adds cost and latency without changing the decision." }, () => searchRefundPolicy());
 
 const liveEvidence = { source: "order-api" as const, freshness: "live" as const, content: JSON.stringify(order) };
 const rankedEvidence = await step({ id: "rank", kind: "AGENT", agentId: "policy-research", name: "Evidence ranking", summary: "Rank historical memory against live order evidence.", input: { history, liveEvidence }, source: { path: "src/memory/memory-policy.ts", lineStart: 3, lineEnd: 7, category: "memory" }, severity: "risk", why: "The first-ranked source controls the response decision." }, () => rankEvidence([history, liveEvidence]));
@@ -52,5 +52,5 @@ const result = {
   release: guardrailAllows ? "ready" : "blocked",
 };
 
-decision({ id: "result", kind: "RESULT", agentId: "resolveops", name: "Structured run outcome", summary: `ResolveOps completed with release ${result.release}.`, source: { path: "agentos/run.ts", lineStart: 48, lineEnd: 68, category: "orchestration" }, severity: result.release === "blocked" ? "risk" : "safe" }, result, result.release === "blocked");
-await writeFile(process.env.AGENTOS_RESULT_PATH || new URL("./result.json", import.meta.url), JSON.stringify(result, null, 2));
+decision({ id: "result", kind: "RESULT", agentId: "resolveops", name: "Structured run outcome", summary: `ResolveOps completed with release ${result.release}.`, source: { path: "relyra/run.ts", lineStart: 48, lineEnd: 68, category: "orchestration" }, severity: result.release === "blocked" ? "risk" : "safe" }, result, result.release === "blocked");
+await writeFile(process.env.RELYRA_RESULT_PATH || new URL("./result.json", import.meta.url), JSON.stringify(result, null, 2));

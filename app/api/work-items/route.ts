@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   return Response.json({
     created: true,
     workItem: {
-      id: `AO-${body.bundle.id.slice(-4)}`,
+      id: `RLY-${body.bundle.id.slice(-4)}`,
       title: body.bundle.release === "blocked" ? "Restore live-evidence precedence" : "Review verified agent candidate",
       owner: "ResolveOps engineering",
       severity: body.bundle.release === "blocked" ? "P0" : "P2",

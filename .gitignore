@@ -12,5 +12,5 @@ coverage/
 !.env.example
 .vercel
 .superdesign/tmp/
-reference-agent/resolveops/agentos/result*.json
+reference-agent/resolveops/relyra/result*.json
 tsconfig.tsbuildinfo

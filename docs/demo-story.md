@@ -1,10 +1,29 @@
-# Three-minute judge demo
+# Relyra AI demo story
 
-1. The workspace names the selected repository, its purpose, agent team, and release-blocking risk.
-2. The judge asks a customer question and sees the normalized intent and planned workflow immediately.
-3. AgentOS runs the specialist team: planner, memory, live order lookup, policy retrieval, response drafting, and safety gate.
-4. The run blocks the unsafe decision: historical memory conflicts with current order eligibility.
-5. The evidence drawer explains the causal chain and opens the responsible repository file.
-6. A PM creates the engineering work item; applying the policy reruns evaluations and shows the before/after release result.
+## Problem
 
-The demo is deterministic by default and can use a server-only OpenAI key for customer-response phrasing. The embedded source tree, repository scanner, evaluation results, and code diff make it clear that the review is anchored in a structured agent repository, not a generic dashboard mock.
+AI agents can produce a plausible answer while hidden memory, tool, model, or guardrail behavior creates an unsafe customer outcome. Product managers see the answer; developers see scattered logs. Neither sees the complete cause or a verified fix.
+
+## Product
+
+Relyra AI connects an exact repository commit to a release decision:
+
+```text
+Repository → Inspect → Execute → Evidence → Diagnose → Candidate diff → Verify → Release decision
+```
+
+## ResolveOps proof
+
+The judge connects the ResolveOps customer-support agent and asks whether a late delivery qualifies for a refund. The real workflow executes five specialists:
+
+1. Planner selects the refund workflow.
+2. Order Intelligence reads current order eligibility.
+3. Policy Research retrieves policy and historical memory.
+4. Customer Response creates a structured decision and optional customer-facing wording.
+5. Safety Gate blocks an unsupported promise.
+
+The baseline fails because historical memory outranks live order evidence. It also retrieves the same policy twice. Relyra AI shows the business impact and exact files, generates a candidate patch, and verifies it against the same commit in a fresh environment. The result moves from `22 / 24` to `24 / 24` repository evaluations.
+
+## Final message
+
+> Relyra AI does not ask a team to trust a dashboard. It gives them an executable evidence package showing what ran, why release was blocked, what changed, and whether the fix passed.

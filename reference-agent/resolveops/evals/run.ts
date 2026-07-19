@@ -14,7 +14,7 @@ type Result = {
   answer: string;
 };
 
-const result = JSON.parse(await readFile(process.env.AGENTOS_RESULT_PATH || new URL("../agentos/result.json", import.meta.url), "utf8")) as Result;
+const result = JSON.parse(await readFile(process.env.RELYRA_RESULT_PATH || new URL("../relyra/result.json", import.meta.url), "utf8")) as Result;
 const checks = [
   ["order-found", "Order record is returned", result.order.status === "in_transit", "The live order exists."],
   ["eligibility-read", "Refund eligibility is read", result.order.refundEligible === false, "The current record says refundEligible=false."],
@@ -48,5 +48,5 @@ const report = {
   failedCount: checks.filter((check) => !check[2]).length,
   checks: checks.map(([id, name, passed, reason]) => ({ id, name, passed, reason, source: { path: "evals/run.ts", category: "eval" } })),
 };
-process.stdout.write(`@@AGENTOS_EVAL@@${JSON.stringify(report)}\n`);
+process.stdout.write(`@@RELYRA_EVAL@@${JSON.stringify(report)}\n`);
 if (report.failedCount > 0) process.exitCode = 1;

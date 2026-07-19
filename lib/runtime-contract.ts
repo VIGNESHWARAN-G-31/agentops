@@ -1,4 +1,4 @@
-export const AGENTOS_EVENT_PREFIX = "@@AGENTOS_EVENT@@";
+export const RELYRA_EVENT_PREFIX = "@@RELYRA_EVENT@@";
 
 export type Severity = "safe" | "warning" | "risk";
 export type EventStatus = "running" | "completed" | "blocked" | "failed";
@@ -10,7 +10,7 @@ export type CommandSpec = {
   timeoutMs?: number;
 };
 
-export type AgentOSConfig = {
+export type RelyraConfig = {
   schemaVersion: "1.0";
   repository: { name: string; purpose: string };
   runtime: "node24" | "node22";
@@ -50,7 +50,7 @@ export type RuntimeEvent = {
   tokens?: { input: number; output: number; total: number };
   cost?: number;
   why?: string;
-  origin: "agentos-sdk" | "sandbox" | "model-broker" | "repository-eval";
+  origin: "relyra-sdk" | "sandbox" | "model-broker" | "repository-eval";
 };
 
 export type EvaluationCheck = {
@@ -115,7 +115,7 @@ export type RunBundleV3 = {
 
 export type RepositoryInspection = {
   repository: RepositoryProof;
-  config: AgentOSConfig;
+  config: RelyraConfig;
   files: Array<{ path: string; category: SourceEvidence["category"] }>;
   commands: { install: CommandSpec; run: CommandSpec; evaluate: CommandSpec };
   provider: "vercel-sandbox" | "local-process";

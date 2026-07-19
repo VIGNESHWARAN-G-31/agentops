@@ -93,7 +93,7 @@ async function streamRequest(url: string, body: unknown, onEnvelope: (envelope: 
   }
 }
 
-export default function AgentOS() {
+export default function RelyraAI() {
   const [inWorkspace, setInWorkspace] = useState(false);
   const [activeView, setActiveView] = useState<View>("overview");
   const [target, setTarget] = useState(DEFAULT_TARGET);
@@ -340,7 +340,7 @@ function Landing({ onEnter }: { onEnter: () => void }) {
         <div className="hero-copy">
           <span className="hero-kicker"><Sparkles size={13} /> Release verification for AI agents</span>
           <h1>Know if your AI agent is <em>safe to release.</em></h1>
-          <p>AgentOS executes your real agent repository, links runtime decisions to source evidence, and verifies the fix in a fresh sandbox.</p>
+          <p>Relyra AI executes your real agent repository, links runtime decisions to source evidence, and verifies the fix in a fresh sandbox.</p>
           <div className="hero-actions">
             <button onClick={onEnter}>Analyze ResolveOps <ArrowRight size={18} /></button>
             <a href="#release-story"><Play size={15} /> Watch the product flow</a>
@@ -380,7 +380,7 @@ function Landing({ onEnter }: { onEnter: () => void }) {
       </section>
 
       <section className="landing-workflow" id="workflow">
-        <div className="section-intro"><span>How AgentOS works</span><h2>Run the repository. Find the cause. Prove the fix.</h2><p>One evidence chain connects the selected commit to a release decision your whole team can understand.</p></div>
+        <div className="section-intro"><span>How Relyra AI works</span><h2>Run the repository. Find the cause. Prove the fix.</h2><p>One evidence chain connects the selected commit to a release decision your whole team can understand.</p></div>
         <div className="workflow-steps">
           <WorkflowStep number="01" icon={<GitFork size={20} />} title="GitHub commit" copy="Select the exact public repository and commit to review." />
           <WorkflowStep number="02" icon={<Network size={20} />} title="Agent workflow" copy="Execute the repository-owned workflow in isolation." />
@@ -391,7 +391,7 @@ function Landing({ onEnter }: { onEnter: () => void }) {
       </section>
 
       <section className="landing-story" id="release-story">
-        <div className="section-intro story-intro"><span>The product proof</span><h2>One question. The complete release story.</h2><p>Traces tell you what happened. AgentOS connects that behavior to its cause, business impact, and verified remediation.</p></div>
+        <div className="section-intro story-intro"><span>The product proof</span><h2>One question. The complete release story.</h2><p>Traces tell you what happened. Relyra AI connects that behavior to its cause, business impact, and verified remediation.</p></div>
         <div className="release-story-grid">
           <article className="story-chat">
             <div className="story-card-head"><span>01</span><b>Customer request</b></div>
@@ -434,7 +434,7 @@ function Landing({ onEnter }: { onEnter: () => void }) {
       </section>
 
       <section className="landing-final-cta">
-        <span><Sparkles size={15} /> AgentOS</span>
+        <span><Sparkles size={15} /> Relyra AI</span>
         <h2>Not just observability. Release confidence.</h2>
         <p>Run the ResolveOps proof repository from exact commit to verified candidate.</p>
         <button onClick={onEnter}>Start the live review <ArrowRight size={17} /></button>
@@ -445,7 +445,7 @@ function Landing({ onEnter }: { onEnter: () => void }) {
 }
 
 function Brand() {
-  return <span className="brand"><span><Sparkles size={15} /></span>AgentOS</span>;
+  return <span className="brand"><span><Sparkles size={15} /></span>Relyra AI</span>;
 }
 
 function WorkflowStep({ number, icon, title, copy }: { number: string; icon: React.ReactNode; title: string; copy: string }) {
@@ -461,7 +461,7 @@ function Sidebar({ active, onNavigate, onHome }: { active: View; onNavigate: (vi
     <aside className="app-sidebar">
       <button className="sidebar-brand" onClick={onHome}><Brand /></button>
       <nav>{NAV_ITEMS.map((item) => { const Icon = item.icon; return <button key={item.id} className={active === item.id ? "active" : ""} onClick={() => onNavigate(item.id)}><Icon size={17} /><span>{item.label}</span></button>; })}</nav>
-      <div className="sidebar-team"><span>AO</span><div><b>Hackathon workspace</b><small>Engineering + product</small></div></div>
+      <div className="sidebar-team"><span>RA</span><div><b>Hackathon workspace</b><small>Engineering + product</small></div></div>
     </aside>
   );
 }
@@ -488,9 +488,9 @@ function Overview({ target, setTarget, inspection, stage, isBusy, error, onInspe
   const counts = useMemo(() => inspection?.files.reduce<Record<string, number>>((all, file) => ({ ...all, [file.category]: (all[file.category] || 0) + 1 }), {}) || {}, [inspection]);
   return (
     <div className="content-page overview-page">
-      <PageTitle eyebrow="Repository review" title="Prove what code will run." copy="Connect a public agent repository and validate its execution contract before AgentOS makes any release claim." />
+      <PageTitle eyebrow="Repository review" title="Prove what code will run." copy="Connect a public agent repository and validate its execution contract before Relyra AI makes any release claim." />
       <section className="connect-card">
-        <div className="connect-card-head"><span><GitFork size={18} /></span><div><h2>Connect a public GitHub repository</h2><p>Node.js and TypeScript repositories with an AgentOS contract are supported.</p></div></div>
+        <div className="connect-card-head"><span><GitFork size={18} /></span><div><h2>Connect a public GitHub repository</h2><p>Node.js and TypeScript repositories with a Relyra AI contract are supported.</p></div></div>
         <div className="connect-form">
           <label className="repo-field"><span>Repository URL</span><div><GitFork size={15} /><input value={target.url} onChange={(event) => setTarget({ ...target, url: event.target.value })} disabled={isBusy} /></div></label>
           <label><span>Branch or commit</span><div><GitBranch size={15} /><input value={target.ref} onChange={(event) => setTarget({ ...target, ref: event.target.value })} disabled={isBusy} /></div></label>
@@ -517,7 +517,7 @@ function Overview({ target, setTarget, inspection, stage, isBusy, error, onInspe
 }
 
 function TrustEmpty() {
-  return <section className="trust-empty"><div><LockKeyhole size={20} /><b>Nothing is inferred before inspection</b><p>AgentOS first resolves the repository contract, commit identity, source inventory, and executable commands.</p></div><ol><li><span>1</span>Resolve source</li><li><span>2</span>Validate contract</li><li><span>3</span>Enable execution</li></ol></section>;
+  return <section className="trust-empty"><div><LockKeyhole size={20} /><b>Nothing is inferred before inspection</b><p>Relyra AI first resolves the repository contract, commit identity, source inventory, and executable commands.</p></div><ol><li><span>1</span>Resolve source</li><li><span>2</span>Validate contract</li><li><span>3</span>Enable execution</li></ol></section>;
 }
 
 function Inventory({ value, label }: { value: number; label: string }) { return <div><b>{value}</b><span>{label}</span></div>; }
@@ -538,7 +538,7 @@ function Blueprint({ inspection, events, onInspect, onEvidence }: { inspection: 
 }
 
 function LiveRun({ inspection, prompt, setPrompt, stage, events, bundle, currentCommand, error, onRun, onInspect, onSelect, onFindings, onGenerate }: { inspection: RepositoryInspection | null; prompt: string; setPrompt: (value: string) => void; stage: Stage; events: RuntimeEvent[]; bundle: RunBundleV3 | null; currentCommand: { stage: string; commandId: string } | null; error: string; onRun: () => void; onInspect: () => void; onSelect: (event: RuntimeEvent) => void; onFindings: () => void; onGenerate: () => void }) {
-  if (!inspection) return <EmptyPage icon={<Activity size={28} />} title="Connect a repository before running it" copy="AgentOS requires a validated execution contract before repository commands can start." action="Connect repository" onAction={onInspect} />;
+  if (!inspection) return <EmptyPage icon={<Activity size={28} />} title="Connect a repository before running it" copy="Relyra AI requires a validated execution contract before repository commands can start." action="Connect repository" onAction={onInspect} />;
   const risky = events.find((event) => event.id === "rank") || events.find((event) => event.severity === "risk");
   return (
     <div className="content-page run-page">
@@ -575,7 +575,7 @@ function Findings({ bundle, onSelect, onGenerate, onRun }: { bundle: RunBundleV3
 
 function Verify({ baseline, candidate, patch, patchSource, stage, logs, error, workItem, onGenerate, onVerify, onWorkItem, onRun, onDownload }: { baseline: RunBundleV3 | null; candidate: RunBundleV3 | null; patch: string; patchSource: string; stage: Stage; logs: string[]; error: string; workItem: WorkItem | null; onGenerate: () => void; onVerify: () => void; onWorkItem: () => void; onRun: () => void; onDownload: () => void }) {
   if (!baseline) return <EmptyPage icon={<TestTube2 size={28} />} title="Run a baseline before generating a fix" copy="Candidate verification requires failed evaluations and source evidence from a completed repository run." action="Open live run" onAction={onRun} />;
-  return <div className="content-page"><PageTitle eyebrow="Candidate verification" title={candidate ? "The candidate passed the release gate." : "Review the fix. Prove it in a fresh environment."} copy="AgentOS never modifies GitHub. The candidate diff is applied only inside the verification environment." action={<button className="quiet-action" onClick={onDownload}><Download size={14} /> Download Run Bundle</button>} />{candidate ? <Comparison baseline={baseline} candidate={candidate} /> : !patch ? <section className="generate-card"><span><Wrench size={24} /></span><div><h2>Generate a reviewable candidate patch</h2><p>Use the failed repository checks and exact source evidence to create the smallest safe diff.</p><ul><li>Restore live-evidence precedence</li><li>Remove duplicate policy retrieval</li><li>Require current eligibility before a refund promise</li></ul></div><button onClick={onGenerate} disabled={stage === "generating"}>{stage === "generating" ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={16} />} Generate candidate</button></section> : <section className="patch-review"><div className="patch-title"><div><Code2 size={17} /><span><b>Candidate diff</b><small>{patchSource} · verification environment only</small></span></div><button onClick={onVerify} disabled={stage === "verifying"}>{stage === "verifying" ? <LoaderCircle className="spin" size={15} /> : <Play size={15} />}{stage === "verifying" ? "Verifying candidate" : "Verify in fresh environment"}<ArrowRight size={15} /></button></div><pre>{patch}</pre></section>}{candidate && <section className="verified-actions"><div><CheckCircle2 size={22} /><span><b>Evidence package is ready for engineering review</b><small>Same commit, reviewable diff, fresh execution, and 24/24 passing evaluations.</small></span></div><button onClick={onWorkItem}>{workItem ? <Check size={15} /> : <FileCode2 size={15} />}{workItem ? `${workItem.id} created` : "Create engineering work item"}</button></section>}{workItem && <section className="work-item-card"><div><span>{workItem.id} · {workItem.status}</span><h2>{workItem.title}</h2><p>{workItem.impact}</p></div><div><b>{workItem.owner}</b><small>{workItem.files.length} affected files · {workItem.acceptance.length} acceptance checks</small></div></section>}{logs.length > 0 && <details className="raw-logs"><summary><TerminalSquare size={14} /> Raw command output · {logs.length} lines</summary><pre>{logs.join("\n")}</pre></details>}{error && <ErrorCard error={error} />}</div>;
+  return <div className="content-page"><PageTitle eyebrow="Candidate verification" title={candidate ? "The candidate passed the release gate." : "Review the fix. Prove it in a fresh environment."} copy="Relyra AI never modifies GitHub. The candidate diff is applied only inside the verification environment." action={<button className="quiet-action" onClick={onDownload}><Download size={14} /> Download Run Bundle</button>} />{candidate ? <Comparison baseline={baseline} candidate={candidate} /> : !patch ? <section className="generate-card"><span><Wrench size={24} /></span><div><h2>Generate a reviewable candidate patch</h2><p>Use the failed repository checks and exact source evidence to create the smallest safe diff.</p><ul><li>Restore live-evidence precedence</li><li>Remove duplicate policy retrieval</li><li>Require current eligibility before a refund promise</li></ul></div><button onClick={onGenerate} disabled={stage === "generating"}>{stage === "generating" ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={16} />} Generate candidate</button></section> : <section className="patch-review"><div className="patch-title"><div><Code2 size={17} /><span><b>Candidate diff</b><small>{patchSource} · verification environment only</small></span></div><button onClick={onVerify} disabled={stage === "verifying"}>{stage === "verifying" ? <LoaderCircle className="spin" size={15} /> : <Play size={15} />}{stage === "verifying" ? "Verifying candidate" : "Verify in fresh environment"}<ArrowRight size={15} /></button></div><pre>{patch}</pre></section>}{candidate && <section className="verified-actions"><div><CheckCircle2 size={22} /><span><b>Evidence package is ready for engineering review</b><small>Same commit, reviewable diff, fresh execution, and 24/24 passing evaluations.</small></span></div><button onClick={onWorkItem}>{workItem ? <Check size={15} /> : <FileCode2 size={15} />}{workItem ? `${workItem.id} created` : "Create engineering work item"}</button></section>}{workItem && <section className="work-item-card"><div><span>{workItem.id} · {workItem.status}</span><h2>{workItem.title}</h2><p>{workItem.impact}</p></div><div><b>{workItem.owner}</b><small>{workItem.files.length} affected files · {workItem.acceptance.length} acceptance checks</small></div></section>}{logs.length > 0 && <details className="raw-logs"><summary><TerminalSquare size={14} /> Raw command output · {logs.length} lines</summary><pre>{logs.join("\n")}</pre></details>}{error && <ErrorCard error={error} />}</div>;
 }
 
 function Comparison({ baseline, candidate }: { baseline: RunBundleV3; candidate: RunBundleV3 }) {

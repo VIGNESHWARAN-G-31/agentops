@@ -11,7 +11,7 @@
     "models": ["src/models/routing-policy.ts"],
     "evaluations": ["evals/scenarios/late-delivery-refund.json"],
     "orchestration": ["orchestration/refund-team.json"],
-    "artifacts": ["agentos/run-bundle.schema.json"]
+    "artifacts": ["relyra/run-bundle.schema.json"]
   },
   "demoScenario": "REFUND-017"
 }

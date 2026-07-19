@@ -12,12 +12,12 @@
   },
   "run": {
     "cmd": "npm",
-    "args": ["run", "agentos:run"],
+    "args": ["run", "relyra:run"],
     "timeoutMs": 60000
   },
   "evaluate": {
     "cmd": "npm",
-    "args": ["run", "agentos:eval"],
+    "args": ["run", "relyra:eval"],
     "timeoutMs": 120000
   },
   "sourceRoots": ["src", "prompts", "evals", "orchestration"],
